@@ -14,15 +14,10 @@ for (const requiredPath of ['src/index.ts', 'src/main.ts', 'src/views/workbench'
   if (!existsSync(path.join(root, requiredPath)))
     violations.push(`缺少 MES 业务入口: ${requiredPath}`)
 }
-function files(target: string): string[] {
-  if (!existsSync(target)) return []
-  if (!statSync(target).isDirectory()) return [target]
-  return readdirSync(target, { withFileTypes: true }).flatMap((entry) =>
-    files(path.join(target, entry.name))
-  )
-}
-for (const file of files(sourceRoot)) {
-  if (!/\.(?:ts|tsx|vue)$/.test(file)) continue
+for (const entry of readdirSync(sourceRoot, { recursive: true, withFileTypes: true })) {
+  if (!/\.(?:ts|tsx|vue)$/.test(entry.name)) continue
+  const file = path.join(entry.parentPath, entry.name)
+  if (!entry.isFile() && !statSync(file, { throwIfNoEntry: false })?.isFile()) continue
   const source = readFileSync(file, 'utf8')
   if (/@\/(?:views|api)\/(?:finance|fms|hr|mdm|smis|tms|vms|wms)(?:['"/])/.test(source)) {
     violations.push(`${path.relative(root, file)} 直接引用了其他业务仓前端源码`)
