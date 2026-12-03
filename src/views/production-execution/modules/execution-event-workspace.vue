@@ -36,7 +36,7 @@
       </div>
     </template>
   </DefineEventDetails>
-  <ArtPermissionGuard :permission="`${routeName}:View`" :resource-name="title">
+  <ArtPermissionGuard :permission="activeConfig.view" :resource-name="title">
     <div class="execution-event-page business-workspace-page art-full-height">
       <BusinessWorkspaceHeader
         v-if="!embedded"
@@ -91,7 +91,7 @@
               <h3>{{ title }}</h3>
               <p>{{ description }}</p>
             </div>
-            <ElButton v-auth="createPermission" type="primary" @click="openCreate">
+            <ElButton v-auth="activeConfig.create" type="primary" @click="openCreate">
               <ArtSvgIcon icon="ri:add-line" />新增记录
             </ElButton>
           </div>
@@ -373,14 +373,14 @@
                       type="sign"
                       :label="row.kind === 'mold' ? '下模' : '关闭'"
                       :icon="row.kind === 'mold' ? 'ri:tools-line' : 'ri:checkbox-circle-line'"
-                      :permission="handlePermission"
+                      :permission="activeConfig.handle"
                       @click="openAction(row, 'close')"
                     />
                     <ArtButtonTable
-                      v-if="row.status !== 'closed' && editPermission"
+                      v-if="row.status !== 'closed' && activeConfig.edit"
                       type="edit"
                       :label="row.kind === 'mold' ? '维修' : '编辑'"
-                      :permission="editPermission"
+                      :permission="activeConfig.edit"
                       @click="openEdit(row)"
                     />
                     <ArtButtonTable
@@ -557,75 +557,83 @@
       title: '安灯请求',
       description: '从发起、接收到关闭，完整记录现场响应时间与处理结果。',
       icon: 'ri:alarm-warning-line',
-      routeName: 'MesAndon'
+      view: 'MesAndon:View',
+      create: 'MesAndon:Create',
+      edit: 'MesAndon:Handle',
+      handle: 'MesAndon:Handle',
+      export: 'MesAndon:Export'
     },
     exception: {
       title: '异常上报',
       description: '登记生产异常的原因、班次、时段和考核属性。',
       icon: 'ri:error-warning-line',
-      routeName: 'MesException'
+      view: 'MesException:View',
+      create: 'MesException:Create',
+      edit: 'MesException:Handle',
+      handle: 'MesException:Handle',
+      export: 'MesException:Export'
     },
     misc_piece: {
       title: '杂项计件',
       description: '维护换模及其他杂项计件项目、单位与计价依据。',
       icon: 'ri:coins-line',
-      routeName: 'MesMiscPiecework'
+      view: 'MesMiscPiecework:View',
+      create: 'MesMiscPiecework:Add',
+      edit: 'MesMiscPiecework:Edit',
+      handle: '',
+      export: 'MesMiscPiecework:Export'
     },
     misc_report: {
       title: '杂项报工',
       description: '登记非工序作业的工时、人员与现场说明。',
       icon: 'ri:time-line',
-      routeName: 'MesMiscReport'
+      view: 'MesMiscReport:View',
+      create: 'MesMiscReport:Add',
+      edit: '',
+      handle: '',
+      export: 'MesMiscReport:Export'
     },
     inspection: {
       title: '检验记录',
       description: '首检、自检巡检与末检使用同一台账，保留批号和判定证据。',
       icon: 'ri:shield-check-line',
-      routeName: 'MesInspection'
+      view: 'MesInspection:View',
+      create: 'MesInspection:Add',
+      edit: 'MesInspection:Edit',
+      handle: '',
+      export: 'MesInspection:Export'
     },
     mold: {
       title: '上下模',
       description: '跟踪模具上模、下模和维修过程。',
       icon: 'ri:tools-line',
-      routeName: 'MesMold'
+      view: 'MesMold:View',
+      create: 'MesMold:Add',
+      edit: 'MesMold:Repair',
+      handle: 'MesMold:Unload',
+      export: 'MesMold:Export'
     },
     equipment: {
       title: '设备管理',
       description: '集中查看设备点检、巡检、保养任务及现场补充记录。',
       icon: 'ri:settings-3-line',
-      routeName: 'MesEquipment'
+      view: 'MesEquipment:View',
+      create: 'MesEquipment:Add',
+      edit: 'MesEquipment:Edit',
+      handle: '',
+      export: 'MesEquipment:Export'
     }
-  } satisfies Record<Mode, { title: string; description: string; icon: string; routeName: string }>
-  const title = computed(() => config[props.mode].title)
-  const description = computed(() => config[props.mode].description)
-  const icon = computed(() => config[props.mode].icon)
-  const routeName = computed(() => config[props.mode].routeName)
-  const createPermission = computed(
-    () =>
-      `${routeName.value}:${['misc_piece', 'misc_report', 'mold', 'equipment', 'inspection'].includes(props.mode) ? 'Add' : 'Create'}`
-  )
-  const editPermission = computed(
-    () =>
-      ({
-        andon: 'MesAndon:Handle',
-        exception: 'MesException:Handle',
-        misc_piece: 'MesMiscPiecework:Edit',
-        misc_report: '',
-        inspection: 'MesInspection:Edit',
-        mold: 'MesMold:Repair',
-        equipment: 'MesEquipment:Edit'
-      })[props.mode]
-  )
-  const handlePermission = computed(
-    () =>
-      (
-        ({
-          andon: 'MesAndon:Handle',
-          exception: 'MesException:Handle',
-          mold: 'MesMold:Unload'
-        }) as Partial<Record<Mode, string>>
-      )[props.mode] || ''
-  )
+  } satisfies Record<
+    Mode,
+    Record<
+      'title' | 'description' | 'icon' | 'view' | 'create' | 'edit' | 'handle' | 'export',
+      string
+    >
+  >
+  const activeConfig = computed(() => config[props.mode])
+  const title = computed(() => activeConfig.value.title)
+  const description = computed(() => activeConfig.value.description)
+  const icon = computed(() => activeConfig.value.icon)
   const kindOptions = computed(() =>
     props.mode === 'inspection'
       ? [
@@ -748,13 +756,13 @@
     {
       type: 'export',
       label: props.mode === 'equipment' ? '导出现场记录' : '导出',
-      permission: `${routeName.value}:Export`,
+      permission: activeConfig.value.export,
       onClick: () => exportRows()
     },
     {
       type: 'add',
       label: props.mode === 'equipment' ? '新增现场记录' : `新增${title.value}`,
-      permission: createPermission.value,
+      permission: activeConfig.value.create,
       disabled: !activeWorkCenterId.value,
       onClick: () => openCreate()
     }
