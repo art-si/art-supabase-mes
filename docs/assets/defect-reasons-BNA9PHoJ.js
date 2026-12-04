@@ -1,0 +1,1 @@
+import{et as e,kt as t,lt as n}from"./dist-C05uXVhH.js";import{t as r}from"./defect-management-BV4XZ0oC.js";var i=n({name:`MesDefectReasons`,__name:`index`,setup(n){return(n,i)=>(t(),e(r,{"initial-tab":`reasons`}))}});export{i as default};

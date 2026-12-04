@@ -1,0 +1,1 @@
+import{bt as e,ln as t}from"./dist-C05uXVhH.js";function n(n){let r=t(),i,a=async()=>{r.value=(await n()).default};return{component:r,load:async()=>{r.value||(i??(i=a().finally(()=>{i=void 0})),await i),await e()}}}export{n as t};

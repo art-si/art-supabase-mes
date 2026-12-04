@@ -1,0 +1,1 @@
+import{t as e}from"./_baseClone-Dj9mZBd7.js";var t=1,n=4;function r(r){return e(r,t|n)}export{r as t};

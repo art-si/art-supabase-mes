@@ -21,6 +21,7 @@
 </template>
 
 <script setup lang="ts">
+  import { validateArtFormForSubmit } from '@/utils/form/validate-art-form'
   import { ElMessage } from 'element-plus'
   import { cloneDeep } from 'lodash-es'
   import ArtDialog from '@/components/core/dialogs/art-dialog/index.vue'
@@ -404,7 +405,7 @@
       },
       onConfirm: async () => {
         try {
-          await formRef.value?.validate()
+          if (!(await validateArtFormForSubmit(formRef.value))) return false
           if (!row.value) return false
           const next = cloneDeep(model.value) as Record<string, unknown>
           if (data.target === 'item' && data.mode === 'route') {

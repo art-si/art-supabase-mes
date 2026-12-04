@@ -1,0 +1,1 @@
+import{et as e,kt as t,lt as n}from"./dist-C05uXVhH.js";import{t as r}from"./manufacturing-XHOJAFKw.js";var i=n({name:`MesOperationTask`,__name:`index`,setup(n){return(n,i)=>(t(),e(r))}});export{i as default};

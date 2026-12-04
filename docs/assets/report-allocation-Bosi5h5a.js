@@ -1,0 +1,1 @@
+import{et as e,kt as t,lt as n}from"./dist-C05uXVhH.js";import{t as r}from"./report-ledger-CPdmDKep.js";var i=n({name:`MesReportAllocation`,__name:`index`,setup(n){return(n,i)=>(t(),e(r,{mode:`allocation`}))}});export{i as default};

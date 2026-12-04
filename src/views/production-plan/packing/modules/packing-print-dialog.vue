@@ -46,6 +46,7 @@
 </template>
 
 <script setup lang="ts">
+  import { validateArtFormForSubmit } from '@/utils/form/validate-art-form'
   import { cloneDeep } from 'lodash-es'
   import type { ComputedRef } from 'vue'
   import { useStyleTag } from '@vueuse/core'
@@ -206,13 +207,8 @@
         cancelText: '关闭',
         onConfirm: async () => {
           if (!hasAuth('MesPacking:Print') || dialog.printing) return false
-          if (dialog.input?.mode === 'label') {
-            try {
-              await formRef.value?.validate()
-            } catch {
-              return false
-            }
-          }
+          if (dialog.input?.mode === 'label' && !(await validateArtFormForSubmit(formRef.value)))
+            return false
           try {
             if (dialog.input?.mode === 'label') {
               printStyle.css.value = packingLabelPageCss(form.data)
